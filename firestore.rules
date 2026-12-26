@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Assumed Data Model (Server-Only Backend Ledger):
+//   - /spreads/{spreadId}: spread_id (string <= 64), strategy_name (string <= 64), underlying (string <= 32),
+//     expiry_date (string <= 16), status (string <= 16), contracts (int), entry_credit_per_spread (number),
+//     max_loss_per_spread (number), legs_json (string <= 8192), opened_at (string <= 64), optional closed_at,
+//     realized_pnl, exit_reason.
+//   - /orders/{orderId}: order_id (string <= 64), spread_id (string|null), symbol (string <= 64), side (string <= 8),
+//     qty (int), limit_price (number), avg_fill_price (number), filled_qty (int), status (string <= 32),
+//     slippage_vs_mid (number), created_at (string <= 64), note (string <= 512).
+//   - /equity_snapshots/{snapshotId}: id (string <= 64), recorded_at (string <= 64), trading_date (string <= 16),
+//     net_asset, cash, market_value, unrealized_pnl, realized_pnl (numbers).
+//   - /risk_events/{eventId}: id (string <= 64), recorded_at (string <= 64), intent_id (string <= 64),
+//     underlying (string <= 32), action (string <= 32), approved (bool), reasons (list of strings).
+//   - /recommendations/{recommendationId}: id (string <= 64), recorded_at (string <= 64), underlying (string <= 32),
+//     as_of_date (string <= 16), recommended_strategy (string <= 64), trend_regime (string <= 32),
+//     volatility_regime (string <= 32), iv_pct, hv_20_pct, iv_hv_ratio (numbers), confidence (string <= 16),
+//     payload_json (string <= 16384).
+//
+// Access Matrix:
+//   - This application is a backend-only Python FastAPI trading bot running on Cloud Run.
+//   - All Firestore reads and writes occur exclusively from the backend service via the Google Cloud
+//     Server SDK (google-cloud-firestore) using IAM Application Default Credentials, which bypass
+//     client security rules. There is no browser/mobile Firebase Web SDK client accessing Firestore.
+//   - Direct client access (get, list, create, update, delete) is explicitly denied on all 5
+//     server-owned collections and globally by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /spreads/{spreadId} {
+      allow read, write: if false;
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /equity_snapshots/{snapshotId} {
+      allow read, write: if false;
+    }
+
+    match /risk_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /recommendations/{recommendationId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -267,9 +267,6 @@ def run_demo(db_path: str | None = None) -> dict:
 
 def _cmd_run(settings: BotSettings) -> None:
     engine = TradingBotEngine(settings=settings)
-    recon = engine.startup_reconcile()
-    logger.info("Startup reconciliation complete: %s", json.dumps(recon))
-
     stop_event = threading.Event()
 
     def _handle_signal(signum: int, _frame) -> None:
@@ -288,6 +285,12 @@ def _cmd_run(settings: BotSettings) -> None:
     logger.info("Health server listening on %s:%d/healthz", bind_host, settings.http_port)
 
     try:
+        recon = engine.startup_reconcile()
+        logger.info("Startup reconciliation complete: %s", json.dumps(recon))
+        if settings.trading_env == "MOCK":
+            # Seed an initial analysis + paper cycle so /recommendations and /status are populated
+            seed_res = engine.run_cycle(ignore_clock=True)
+            logger.info("Initial MOCK cycle complete: %s", json.dumps(seed_res))
         while not stop_event.is_set():
             try:
                 res = engine.run_cycle()

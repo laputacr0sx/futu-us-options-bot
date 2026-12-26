@@ -108,6 +108,9 @@ class BotSettings(BaseModel):
         "bear_put_debit_spread",
     ] = "bull_put_credit_spread"
     sqlite_path: str = "data/paper_ledger.db"
+    storage_backend: Literal["sqlite", "firestore"] = "sqlite"
+    firestore_project_id: str = ""
+    firestore_database_id: str = ""
     http_port: int = Field(default=8080, ge=1, le=65535)
     poll_interval_seconds: int = Field(default=60, ge=1)
     risk_free_rate: float = 0.0425
@@ -131,10 +134,32 @@ def load_settings(config_path: str | Path | None = None) -> BotSettings:
         with path.open("r", encoding="utf-8") as fh:
             data = json.load(fh)
 
+    fb_cfg_path = Path("firebase-applet-config.json")
+    if fb_cfg_path.exists():
+        try:
+            fb_cfg = json.loads(fb_cfg_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            fb_cfg = {}
+        if fb_cfg.get("projectId") and not data.get("firestore_project_id"):
+            data["firestore_project_id"] = str(fb_cfg["projectId"])
+        if fb_cfg.get("firestoreDatabaseId") and not data.get("firestore_database_id"):
+            data["firestore_database_id"] = str(fb_cfg["firestoreDatabaseId"])
+        if (
+            os.environ.get("K_SERVICE")
+            and data.get("firestore_project_id")
+            and data.get("firestore_database_id")
+            and not os.environ.get("BOT_STORAGE_BACKEND")
+        ):
+            data["storage_backend"] = "firestore"
+
     futu_data = dict(data.get("futu", {}))
     env_map_root = {
         "FUTU_TRADING_ENV": "trading_env",
+        "BOT_ACTIVE_STRATEGY": "active_strategy",
         "BOT_SQLITE_PATH": "sqlite_path",
+        "BOT_STORAGE_BACKEND": "storage_backend",
+        "FIRESTORE_PROJECT_ID": "firestore_project_id",
+        "FIRESTORE_DATABASE_ID": "firestore_database_id",
         "PORT": "http_port",
     }
     for env_key, field_name in env_map_root.items():
