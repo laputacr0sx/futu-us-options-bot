@@ -9,6 +9,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from futu_bot.broker.base import (
     BrokerAdapter,
@@ -26,7 +27,10 @@ from futu_bot.models import (
     TradeIntent,
     normalize_us_symbol,
 )
-from futu_bot.storage.ledger import TradeLedger
+
+if TYPE_CHECKING:
+    from futu_bot.storage.firestore_ledger import FirestoreLedger
+    from futu_bot.storage.ledger import TradeLedger
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +46,7 @@ class ExecutionManager:
     def __init__(
         self,
         broker: BrokerAdapter,
-        ledger: TradeLedger,
+        ledger: TradeLedger | FirestoreLedger,
         config: ExecutionConfig,
         sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
