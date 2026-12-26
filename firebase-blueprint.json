@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "Spread": {
+      "title": "Tracked Option Spread",
+      "description": "Defined-risk multi-leg US ETF option spread managed by the trading bot backend.",
+      "type": "object",
+      "properties": {
+        "spread_id": {
+          "type": "string",
+          "description": "Unique spread identifier.",
+          "maxLength": 64
+        },
+        "strategy_name": {
+          "type": "string",
+          "description": "Executed option strategy identifier.",
+          "maxLength": 64
+        },
+        "underlying": {
+          "type": "string",
+          "description": "Normalized US ETF ticker (e.g. US.SPY).",
+          "maxLength": 32
+        },
+        "expiry_date": {
+          "type": "string",
+          "description": "Option expiration date (YYYY-MM-DD).",
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status (OPENING, OPEN, CLOSING, CLOSED, UNWOUND).",
+          "maxLength": 16
+        },
+        "contracts": {
+          "type": "integer",
+          "description": "Number of spread contracts."
+        },
+        "entry_credit_per_spread": {
+          "type": "number",
+          "description": "Net cash per 1x spread (positive credit, negative debit)."
+        },
+        "max_loss_per_spread": {
+          "type": "number",
+          "description": "Defined maximum dollar loss per 1x spread."
+        },
+        "legs_json": {
+          "type": "string",
+          "description": "Serialized JSON array of spread legs.",
+          "maxLength": 8192
+        },
+        "opened_at": {
+          "type": "string",
+          "description": "UTC ISO-8601 timestamp when opened.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "spread_id",
+        "strategy_name",
+        "underlying",
+        "expiry_date",
+        "status",
+        "contracts",
+        "entry_credit_per_spread",
+        "max_loss_per_spread",
+        "legs_json",
+        "opened_at"
+      ]
+    },
+    "OrderRecord": {
+      "title": "Broker Order Record",
+      "description": "Paper broker leg order execution record written by the backend.",
+      "type": "object",
+      "properties": {
+        "order_id": { "type": "string", "maxLength": 64 },
+        "spread_id": { "type": "string", "maxLength": 64 },
+        "symbol": { "type": "string", "maxLength": 64 },
+        "side": { "type": "string", "maxLength": 8 },
+        "qty": { "type": "integer" },
+        "limit_price": { "type": "number" },
+        "avg_fill_price": { "type": "number" },
+        "filled_qty": { "type": "integer" },
+        "status": { "type": "string", "maxLength": 32 },
+        "slippage_vs_mid": { "type": "number" },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 512 }
+      },
+      "required": [
+        "order_id",
+        "symbol",
+        "side",
+        "qty",
+        "limit_price",
+        "avg_fill_price",
+        "filled_qty",
+        "status",
+        "slippage_vs_mid",
+        "created_at"
+      ]
+    },
+    "EquitySnapshot": {
+      "title": "Account Equity Snapshot",
+      "description": "Periodic paper account NAV and P/L snapshot written by the backend.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "recorded_at": { "type": "string", "maxLength": 64 },
+        "trading_date": { "type": "string", "maxLength": 16 },
+        "net_asset": { "type": "number" },
+        "cash": { "type": "number" },
+        "market_value": { "type": "number" },
+        "unrealized_pnl": { "type": "number" },
+        "realized_pnl": { "type": "number" }
+      },
+      "required": [
+        "id",
+        "recorded_at",
+        "trading_date",
+        "net_asset",
+        "cash",
+        "market_value",
+        "unrealized_pnl",
+        "realized_pnl"
+      ]
+    },
+    "RiskEvent": {
+      "title": "Pre-Trade Risk Gate Event",
+      "description": "Pre-trade RiskGate decision audit record written by the backend.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "recorded_at": { "type": "string", "maxLength": 64 },
+        "intent_id": { "type": "string", "maxLength": 64 },
+        "underlying": { "type": "string", "maxLength": 32 },
+        "action": { "type": "string", "maxLength": 32 },
+        "approved": { "type": "boolean" },
+        "reasons": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "recorded_at", "intent_id", "underlying", "action", "approved", "reasons"]
+    },
+    "RecommendationRecord": {
+      "title": "Market Regime Recommendation",
+      "description": "Market regime classification and option strategy recommendation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "recorded_at": { "type": "string", "maxLength": 64 },
+        "underlying": { "type": "string", "maxLength": 32 },
+        "as_of_date": { "type": "string", "maxLength": 16 },
+        "recommended_strategy": { "type": "string", "maxLength": 64 },
+        "trend_regime": { "type": "string", "maxLength": 32 },
+        "volatility_regime": { "type": "string", "maxLength": 32 },
+        "iv_pct": { "type": "number" },
+        "hv_20_pct": { "type": "number" },
+        "iv_hv_ratio": { "type": "number" },
+        "confidence": { "type": "string", "maxLength": 16 },
+        "payload_json": { "type": "string", "maxLength": 16384 }
+      },
+      "required": [
+        "id",
+        "recorded_at",
+        "underlying",
+        "as_of_date",
+        "recommended_strategy",
+        "trend_regime",
+        "volatility_regime",
+        "iv_pct",
+        "hv_20_pct",
+        "iv_hv_ratio",
+        "confidence",
+        "payload_json"
+      ]
+    }
+  },
+  "firestore": {
+    "/spreads/{spreadId}": {
+      "schema": "Spread",
+      "description": "Server-owned tracked option spreads."
+    },
+    "/orders/{orderId}": {
+      "schema": "OrderRecord",
+      "description": "Server-owned executed paper leg orders."
+    },
+    "/equity_snapshots/{snapshotId}": {
+      "schema": "EquitySnapshot",
+      "description": "Server-owned periodic NAV and P/L snapshots."
+    },
+    "/risk_events/{eventId}": {
+      "schema": "RiskEvent",
+      "description": "Server-owned pre-trade RiskGate evaluations."
+    },
+    "/recommendations/{recommendationId}": {
+      "schema": "RecommendationRecord",
+      "description": "Server-owned market regime analyses and strategy recommendations."
+    }
+  }
+}

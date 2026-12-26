@@ -21,6 +21,7 @@ from futu_bot.models import (
 from futu_bot.pricing.black_scholes import compute_realized_hv
 from futu_bot.risk.risk_gate import RiskGate
 from futu_bot.session.us_clock import USMarketClock
+from futu_bot.storage.firestore_ledger import FirestoreLedger
 from futu_bot.storage.ledger import TradeLedger
 from futu_bot.strategy.base import OptionStrategy
 from futu_bot.strategy.credit_spread import (
@@ -35,11 +36,27 @@ from futu_bot.strategy.iron_condor import IronCondorStrategy
 
 logger = logging.getLogger(__name__)
 
+LedgerBackend = TradeLedger | FirestoreLedger
+
 
 def build_broker(settings: BotSettings) -> BrokerAdapter:
     if settings.trading_env == "MOCK":
         return MockBroker(rate=settings.risk_free_rate)
     return FutuWebAPIBroker(config=settings.futu)
+
+
+def build_ledger(settings: BotSettings) -> LedgerBackend:
+    if settings.storage_backend == "firestore":
+        if not settings.firestore_project_id or not settings.firestore_database_id:
+            raise ValueError(
+                "firestore_project_id and firestore_database_id are required "
+                "when storage_backend='firestore'."
+            )
+        return FirestoreLedger(
+            project_id=settings.firestore_project_id,
+            database_id=settings.firestore_database_id,
+        )
+    return TradeLedger(settings.sqlite_path)
 
 
 def build_strategies(settings: BotSettings) -> dict[str, OptionStrategy]:
@@ -68,7 +85,7 @@ class TradingBotEngine:
         settings: BotSettings,
         broker: BrokerAdapter | None = None,
         strategy: OptionStrategy | None = None,
-        ledger: TradeLedger | None = None,
+        ledger: LedgerBackend | None = None,
         clock: USMarketClock | None = None,
     ) -> None:
         self.settings = settings
@@ -78,7 +95,7 @@ class TradingBotEngine:
         if strategy is not None:
             self.strategies[strategy.name] = strategy
         self.recommender = MarketRecommender(settings.strategy)
-        self.ledger = ledger or TradeLedger(settings.sqlite_path)
+        self.ledger: LedgerBackend = ledger or build_ledger(settings)
         self.clock = clock or USMarketClock(
             tz_name=settings.session.timezone,
             entry_start_hm=settings.session.entry_start_hm,

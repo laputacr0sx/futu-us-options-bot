@@ -10,16 +10,38 @@ from futu_bot.engine import TradingBotEngine
 def create_app(engine: TradingBotEngine) -> FastAPI:
     app = FastAPI(
         title="Futu US Options Paper-Trading Bot",
-        version="0.1.0",
+        version="0.2.0",
         docs_url="/docs",
     )
+
+    @app.get("/")
+    async def root() -> dict:
+        return {
+            "service": "Futu US Options Paper-Trading Bot",
+            "status": "ok",
+            "trading_env": engine.settings.trading_env,
+            "active_strategy": engine.settings.active_strategy,
+            "universe": engine.settings.universe,
+            "endpoints": [
+                "/healthz",
+                "/status",
+                "/recommendations",
+                "/recommendations?refresh=true",
+                "/spreads",
+                "/orders",
+                "/risk-events",
+                "/docs",
+            ],
+        }
 
     @app.get("/healthz")
     async def healthz() -> dict:
         return {
             "status": "ok",
             "trading_env": engine.settings.trading_env,
-            "strategy": engine.strategy.name,
+            "strategy": (
+                "auto" if engine.settings.active_strategy == "auto" else engine.strategy.name
+            ),
         }
 
     @app.get("/status")
