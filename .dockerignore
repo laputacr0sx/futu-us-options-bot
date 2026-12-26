@@ -4,6 +4,13 @@ __pycache__/
 *.pyc
 *.pyo
 .git/
+.githooks/
+.github/
+.gitattributes
+.gitmessage
+.gitignore
+scripts/
+CONTRIBUTING.md
 .env
 secrets/
 data/
