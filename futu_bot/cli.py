@@ -20,7 +20,6 @@ from futu_bot.config import BotSettings, load_settings
 from futu_bot.engine import TradingBotEngine
 from futu_bot.models import OptionType, OrderLeg, OrderSide, StrategyRecommendation, TradeIntent
 from futu_bot.server import create_app
-from futu_bot.storage.ledger import TradeLedger
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +97,8 @@ def run_recommend(
 
 def run_demo(db_path: str | None = None) -> dict:
     """Run an end-to-end offline simulation across TP, SL, Risk Gate, and Auto-Router scenarios."""
+    from futu_bot.storage.ledger import TradeLedger
+
     target_db = Path(db_path or "data/demo_ledger.db")
     if target_db.exists():
         target_db.unlink()
