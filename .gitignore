@@ -1,0 +1,21 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
+
+# Tooling caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# Local secrets & runtime state
+.env
+secrets/
+data/
+*.db
+*.db-wal
+*.db-shm

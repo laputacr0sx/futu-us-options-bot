@@ -1,0 +1,18 @@
+services:
+  futu-options-bot:
+    build: .
+    container_name: futu-us-options-paper-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - FUTU_TRADING_ENV=${FUTU_TRADING_ENV:-MOCK}
+      - PORT=8080
+      - BOT_SQLITE_PATH=/app/data/paper_ledger.db
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      # Mount your AppKey PEM secret read-only when running in SIMULATE mode:
+      # - ./secrets/futu_private_key.pem:/run/secrets/futu_private_key.pem:ro
