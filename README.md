@@ -116,3 +116,20 @@ curl http://localhost:8080/recommendations
 - Confirm OPRA real-time US option quote permissions (delayed quotes distort mid-price pricing).
 - Monitor `slippage_vs_mid` in `/orders` — paper fills are cleaner than live markets.
 - Remember: **US index options (`SPX`, `NDX`) are not supported** in Futu paper trading; stick to liquid ETFs (`US.SPY`, `US.QQQ`, `US.IWM`).
+
+---
+
+## Git Feature Workflow
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. Run once after cloning:
+
+```bash
+./scripts/setup-git-workflow.sh
+git feature my-strategy          # creates feat/my-strategy from main
+git wt-add parallel-experiment   # optional parallel worktree in ../wt-parallel-experiment
+git commit -m "feat(strategy): add my-strategy"
+git finish                       # merges --no-ff into main and deletes the feature branch
+```
+
+Version-controlled hooks in `.githooks/` protect `main`, block secrets/DBs, enforce Conventional Commits, check `uv.lock`, and run Ruff + unit tests automatically.
+
